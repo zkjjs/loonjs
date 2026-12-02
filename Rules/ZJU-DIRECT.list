@@ -1,0 +1,4 @@
+# Zhejiang University - DIRECT routing
+# Assign DIRECT in Loon Remote Rule settings.
+# Official campus authentication is still required for restricted resources.
+DOMAIN-SUFFIX,zju.edu.cn
