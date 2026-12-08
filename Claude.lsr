@@ -1,8 +1,9 @@
 # Claude for Loon
-# 更新：2026-11-18（北京时间）
+# 更新：2026-12-08（北京时间）
 # 在 Loon 的 [Remote Rule] 中订阅，并选择 Claude 或现有代理策略组。
 # Sentry、Datadog 和 Statsig 是共享服务，使用相同目标域名的其他 App 也会命中。
-# iOS 客户端的端点可能随版本变化。本表覆盖公开可核实的条目。
+# iOS 客户端的端点可能随版本变化；共享认证域名为兼容性补充，尚未在 iOS 实测。
+# 请将规则置于通用直连/广告拦截规则前，并使用同一固定代理出口。
 #
 # Claude Code：https://code.claude.com/docs/en/network-config
 # Claude Desktop：https://code.claude.com/docs/en/desktop#network-access-requirements
@@ -29,6 +30,22 @@ DOMAIN-SUFFIX,sentry.io
 # 旧版 Statsig 分析与功能开关（根据历史记录和社区规则）
 DOMAIN,statsig.anthropic.com
 DOMAIN-SUFFIX,statsigapi.net
+
+# 登录认证与邮件跳转（共享服务，其他 App 也可能命中）
+# hCaptcha：Claude Code 官方网络要求；Cloudflare：兼容浏览器验证。
+DOMAIN-SUFFIX,hcaptcha.com
+DOMAIN,challenges.cloudflare.com
+# Google OAuth 与 Gmail 安全跳转（兼容性补充，非 iOS 实测）
+DOMAIN,accounts.google.com
+DOMAIN,oauth2.googleapis.com
+DOMAIN,www.googleapis.com
+DOMAIN,mail.google.com
+DOMAIN,www.google.com
+DOMAIN,ssl.gstatic.com
+DOMAIN,www.gstatic.com
+# Apple ID 登录兼容性
+DOMAIN,appleid.apple.com
+DOMAIN,appleid.cdn-apple.com
 
 # Claude 网页、登录、模型 API、附件、Artifacts 和 MCP
 # claude.ai 与 api.anthropic.com 也承载分析或遥测请求。
