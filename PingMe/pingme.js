@@ -4,15 +4,15 @@
 
 说明：原脚本为 Quantumult X 写法，这里在开头加了兼容层，
 把 $task / $prefs / $notify 映射到 Loon 的 $httpClient / $persistentStore / $notification，
-其余逻辑保持不变。
+Loon 脚本日志会记录抓取、请求和任务结果。
 */
 
 const pmFetch = opt => new Promise((resolve, reject) => {
   const o = { url: opt.url, headers: opt.headers, timeout: 30 };
   if (opt.opts && opt.opts.policy === 'direct') o.node = 'DIRECT';
   $httpClient.get(o, (err, resp, data) => {
-    if (err) return reject(new Error(String(err)));
-    resolve({ statusCode: resp.status || resp.statusCode, body: data });
+    if (err || !resp) return reject(new Error(String(err || '无 HTTP 响应')));
+    resolve({ statusCode: Number(resp.status || resp.statusCode), body: data });
   });
 });
 const pmGet = key => $persistentStore.read(key);
@@ -153,24 +153,51 @@ function pmError(err) {
 function pmRequest(account, path, extra) {
   const p = pmSigned(account, extra);
   const query = Object.keys(p).map(k => `${encodeURIComponent(k)}=${encodeURIComponent(p[k])}`).join('&');
+  pmLog(`${path}：开始请求（${account.policy === 'direct' ? '直连' : 'Loon 当前路由'}）`);
   return pmFetch({ url: PM_HOST + path + '?' + query, method: 'GET', headers: pmHeaders(account), opts: { policy: account.policy || '𝑷𝒓𝒐𝒙𝒚', hints: false, redirection: true } }).then(resp => {
+    if (resp.statusCode !== 200) {
+      const status = Number.isInteger(resp.statusCode) ? `HTTP ${resp.statusCode}` : '没有 HTTP 状态码';
+      pmLog(`${path}：${status}`);
+      throw new Error(status);
+    }
     let obj;
-    try { obj = JSON.parse(resp.body || '{}'); } catch (_) { throw new Error(`HTTP ${resp.statusCode}，响应不是 JSON`); }
-    if (resp.statusCode !== 200) throw new Error(`HTTP ${resp.statusCode}`);
+    try {
+      obj = JSON.parse(resp.body);
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error();
+    } catch (_) {
+      pmLog(`${path}：HTTP 200，响应为空或格式不符`);
+      throw new Error('HTTP 200，响应为空或格式不符');
+    }
     if (obj.retcode !== undefined && obj.retcode !== 0) {
+      const code = /^-?[0-9]{1,10}$/.test(String(obj.retcode)) ? obj.retcode : '未知';
+      pmLog(`${path}：服务器拒绝，业务码 ${code}`);
       const error = new Error(obj.retmsg || '业务请求失败');
       error.code = obj.retcode;
       throw error;
     }
+    pmLog(`${path}：${obj.retcode === 0 ? '成功' : 'HTTP 200，响应缺少业务码'}`);
     return obj.result !== undefined ? obj.result : obj;
+  }, error => {
+    const reason = /timeout|timed out|超时/i.test(pmError(error)) ? '请求超时' : '网络请求失败';
+    pmLog(`${path}：${reason}`);
+    throw error;
   });
 }
 function pmLoad() {
-  try { return JSON.parse(pmGet(PM_STORE) || '{}'); } catch (_) { return {}; }
+  try {
+    return JSON.parse(pmGet(PM_STORE) || '{}') || {};
+  } catch (_) {
+    pmLog('账号存储读取失败');
+    return {};
+  }
 }
-function pmSave(store) { pmSet(JSON.stringify(store), PM_STORE); }
+function pmSave(store) { return pmSet(JSON.stringify(store), PM_STORE); }
 function pmSleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
-function pmNotify(title, body) { pmNotifyRaw(PM_NAME, title, body || ''); }
+function pmLog(message) { console.log(`[${PM_NAME}] ${message}`); }
+function pmNotify(title, body) {
+  pmLog(title);
+  try { pmNotifyRaw(PM_NAME, title, body || ''); } catch (_) { pmLog('系统通知发送失败'); }
+}
 function pmAccountId(raw) { return MD5((raw.callpin || '') + '|' + (raw.uniquedeviceid || '')).slice(0, 12); }
 function pmAmount(result, fallback) {
   if (result.bonus !== undefined) return result.bonus;
@@ -208,10 +235,14 @@ async function pmExecute(id, account, store) {
       const result = await pmRequest(account, 'checkIn');
       messages.push(`签到：成功，+${pmAmount(result, before.checkinbonus)} Coins`);
     } catch (e) { messages.push(`签到：${pmError(e)}`); }
-  } else messages.push(`签到：${before.notallowcheckinreason || '今日已完成'}`);
+  } else {
+    pmLog('服务端显示当前无需签到');
+    messages.push(`签到：${before.notallowcheckinreason || '今日已完成'}`);
+  }
   let videoOK = 0;
   let videoCoins = 0;
   if (before.isallowvideobonus === false) {
+    pmLog('服务端显示当前无可领视频奖励');
     messages.push(`视频：${before.notallowvideobonusreason || '当前不可领取，跳过无效请求'}`);
   } else for (let i = 1; i <= PM_VIDEO_COUNT; i++) {
     try {
@@ -240,12 +271,20 @@ async function pmExecute(id, account, store) {
 async function pmTask() {
   const store = pmLoad();
   const ids = Object.keys(store);
-  if (!ids.length) { pmNotify('需要重新获取 CK', '打开「我的」页，等待余额加载完成'); return; }
+  pmLog(`本次任务读取到 ${ids.length} 个账号`);
+  if (!ids.length) {
+    pmNotify('未找到账号，请重新获取 CK', '打开「我的」页，等待余额加载完成');
+    return;
+  }
   const output = [];
   for (let i = 0; i < ids.length; i++) {
     const account = store[ids[i]];
+    pmLog(`开始处理账号 ${i + 1}/${ids.length}`);
     try { output.push(await pmExecute(ids[i], account, store)); }
-    catch (e) { output.push(`${account.label || ids[i]}\n失败：${pmError(e)}\n请冷启动 App 并重新进入「我的」页更新 CK`); }
+    catch (e) {
+      pmLog(`账号 ${i + 1} 本轮失败`);
+      output.push(`${account.label || ids[i]}\n失败：${pmError(e)}\n请冷启动 App 并重新进入「我的」页更新 CK`);
+    }
     if (i + 1 < ids.length) await pmSleep(3000);
   }
   pmNotify(`执行完成（${ids.length} 个账号）`, output.join('\n——————\n'));
@@ -258,7 +297,7 @@ if (pmIsResponse) {
       pmSet(code, PM_INVITER);
       pmNotify('邀请码已保存', '允许绑定邀请人的账号会在任务中自动回填');
     }
-  } catch (e) { console.log(`[PingMe] 邀请码解析失败：${pmError(e)}`); }
+  } catch (e) { pmLog('邀请码响应处理失败'); }
   $done({});
 } else if (pmIsRequest) {
   try {
@@ -274,9 +313,13 @@ if (pmIsResponse) {
     const id = pmAccountId(raw);
     const isNew = !store[id];
     store[id] = { raw, headers, ua, label: pmDecode(raw.email), updatedAt: Date.now() };
-    pmSave(store);
+    if (pmSave(store) === false) throw new Error('写入 Loon 本地存储失败');
     pmNotify(isNew ? '新版 CK 已获取' : '新版 CK 已更新', `${store[id].label}\n账号数：${Object.keys(store).length}\n原始请求头：已保存`);
-  } catch (e) { pmNotify('CK 获取失败', pmError(e)); }
+  } catch (e) {
+    const reason = ['缺少账号、设备或邮箱参数', '写入 Loon 本地存储失败'].includes(e.message) ? e.message : '本地处理异常';
+    pmLog(`抓取账号失败：${reason}`);
+    pmNotify('CK 获取失败', pmError(e));
+  }
   $done({});
 } else {
   pmTask().catch(e => pmNotify('任务异常', pmError(e))).then(() => $done(), () => $done());

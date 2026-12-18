@@ -152,20 +152,43 @@ function wtFetch(url, headers, policy) {
 function wtRequest(account, path, extra) {
   const p = wtSigned(account, extra);
   const query = Object.keys(p).map(k => `${encodeURIComponent(k)}=${encodeURIComponent(p[k])}`).join('&');
+  wtLog(`${path}：开始请求（${account.policy === 'direct' ? '直连' : 'Loon 当前路由'}）`);
   return wtFetch(WT_HOST + path + '?' + query, wtHeaders(account), account.policy).then(resp => {
+    if (resp.statusCode !== 200) {
+      const status = Number.isInteger(resp.statusCode) ? `HTTP ${resp.statusCode}` : '没有 HTTP 状态码';
+      wtLog(`${path}：${status}`);
+      throw new Error(status);
+    }
     let obj;
-    try { obj = JSON.parse(resp.body || '{}'); } catch (_) { throw new Error(`HTTP ${resp.statusCode}，响应不是 JSON`); }
-    if (resp.statusCode !== 200) throw new Error(`HTTP ${resp.statusCode}`);
+    try {
+      obj = JSON.parse(resp.body);
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error();
+    } catch (_) {
+      wtLog(`${path}：HTTP 200，响应为空或格式不符`);
+      throw new Error('HTTP 200，响应为空或格式不符');
+    }
     if (obj.retcode !== undefined && obj.retcode !== 0) {
+      const code = /^-?[0-9]{1,10}$/.test(String(obj.retcode)) ? obj.retcode : '未知';
+      wtLog(`${path}：服务器拒绝，业务码 ${code}`);
       const error = new Error(obj.retmsg || '业务请求失败');
       error.code = obj.retcode;
       throw error;
     }
+    wtLog(`${path}：${obj.retcode === 0 ? '成功' : 'HTTP 200，响应缺少业务码'}`);
     return obj.result !== undefined ? obj.result : obj;
+  }, error => {
+    const reason = /timeout|timed out|超时/i.test(wtError(error)) ? '请求超时' : '网络请求失败';
+    wtLog(`${path}：${reason}`);
+    throw error;
   });
 }
 function wtRead(key) {
-  try { return JSON.parse($persistentStore.read(key) || '{}') || {}; } catch (_) { return {}; }
+  try {
+    return JSON.parse($persistentStore.read(key) || '{}') || {};
+  } catch (_) {
+    wtLog('账号存储读取失败');
+    return {};
+  }
 }
 function wtLoad() {
   const stored = $persistentStore.read(WT_STORE);
@@ -189,9 +212,13 @@ function wtLoad() {
   }
   return store;
 }
-function wtSave(store) { $persistentStore.write(JSON.stringify(store), WT_STORE); }
+function wtSave(store) { return $persistentStore.write(JSON.stringify(store), WT_STORE); }
 function wtSleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
-function wtNotify(title, body) { $notification.post(WT_NAME, title, body || ''); }
+function wtLog(message) { console.log(`[${WT_NAME}] ${message}`); }
+function wtNotify(title, body) {
+  wtLog(title);
+  try { $notification.post(WT_NAME, title, body || ''); } catch (_) { wtLog('系统通知发送失败'); }
+}
 function wtAccountId(raw) { return MD5((raw.callpin || '') + '|' + (raw.uniquedeviceid || '')).slice(0, 12); }
 function wtAmount(result, fallback) {
   if (result.bonus !== undefined) return result.bonus;
@@ -226,10 +253,14 @@ async function wtExecute(id, account) {
       const result = await wtRequest(account, 'checkIn');
       messages.push(`签到：成功，+${wtAmount(result, before.checkinbonus)} Coins`);
     } catch (e) { messages.push(`签到：${wtError(e)}`); }
-  } else messages.push(`签到：${before.notallowcheckinreason || '今日已完成'}`);
+  } else {
+    wtLog('服务端显示当前无需签到');
+    messages.push(`签到：${before.notallowcheckinreason || '今日已完成'}`);
+  }
   let videoOK = 0;
   let videoCoins = 0;
   if (before.isallowvideobonus === false) {
+    wtLog('服务端显示当前无可领视频奖励');
     messages.push(`视频：${before.notallowvideobonusreason || '当前不可领取，跳过无效请求'}`);
   } else for (let i = 1; i <= WT_VIDEO_COUNT; i++) {
     try {
@@ -258,12 +289,20 @@ async function wtExecute(id, account) {
 async function wtTask() {
   const store = wtLoad();
   const ids = Object.keys(store);
-  if (!ids.length) { wtNotify('需要重新获取 CK', '打开「我的」页，等待余额加载完成'); return; }
+  wtLog(`本次任务读取到 ${ids.length} 个账号`);
+  if (!ids.length) {
+    wtNotify('未找到账号，请重新获取 CK', '打开「我的」页，等待余额加载完成');
+    return;
+  }
   const output = [];
   for (let i = 0; i < ids.length; i++) {
     const account = store[ids[i]];
+    wtLog(`开始处理账号 ${i + 1}/${ids.length}`);
     try { output.push(await wtExecute(ids[i], account)); }
-    catch (e) { output.push(`${account.label || ids[i]}\n失败：${wtError(e)}\n请冷启动 App 并重新进入「我的」页更新 CK`); }
+    catch (e) {
+      wtLog(`账号 ${i + 1} 本轮失败`);
+      output.push(`${account.label || ids[i]}\n失败：${wtError(e)}\n请冷启动 App 并重新进入「我的」页更新 CK`);
+    }
     if (i + 1 < ids.length) await wtSleep(3000);
   }
   wtNotify(`执行完成（${ids.length} 个账号）`, output.join('\n——————\n'));
@@ -276,7 +315,7 @@ if (wtIsResponse) {
       $persistentStore.write(code, WT_INVITER);
       wtNotify('邀请码已保存', '允许绑定邀请人的账号会在任务中自动回填');
     }
-  } catch (e) { console.log(`[WeTalk] 邀请码解析失败：${wtError(e)}`); }
+  } catch (e) { wtLog('邀请码响应处理失败'); }
   $done({});
 } else if (wtIsRequest) {
   try {
@@ -292,9 +331,13 @@ if (wtIsResponse) {
     const id = wtAccountId(raw);
     const isNew = !store[id];
     store[id] = { raw, headers, ua, label: wtDecode(raw.email), updatedAt: Date.now() };
-    wtSave(store);
+    if (wtSave(store) === false) throw new Error('写入 Loon 本地存储失败');
     wtNotify(isNew ? '新版 CK 已获取' : '新版 CK 已更新', `${store[id].label}\n账号数：${Object.keys(store).length}\n原始请求头：已保存`);
-  } catch (e) { wtNotify('CK 获取失败', wtError(e)); }
+  } catch (e) {
+    const reason = ['缺少账号、设备或邮箱参数', '写入 Loon 本地存储失败'].includes(e.message) ? e.message : '本地处理异常';
+    wtLog(`抓取账号失败：${reason}`);
+    wtNotify('CK 获取失败', wtError(e));
+  }
   $done({});
 } else {
   wtTask().catch(e => wtNotify('任务异常', wtError(e))).then(() => $done(), () => $done());
