@@ -8,7 +8,7 @@ Loon 脚本日志会记录抓取、请求和任务结果。
 */
 
 const pmFetch = opt => new Promise((resolve, reject) => {
-  const o = { url: opt.url, headers: opt.headers, timeout: 30 };
+  const o = { url: opt.url, headers: opt.headers, timeout: 30000 };
   if (opt.opts && opt.opts.policy === 'direct') o.node = 'DIRECT';
   $httpClient.get(o, (err, resp, data) => {
     if (err || !resp) return reject(new Error(String(err || '无 HTTP 响应')));

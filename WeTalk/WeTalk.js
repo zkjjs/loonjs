@@ -137,7 +137,7 @@ function wtError(err) {
   return (err && (err.error || err.message)) || String(err || '未知错误');
 }
 function wtFetch(url, headers, policy) {
-  const options = { url, headers, timeout: 30 };
+  const options = { url, headers, timeout: 30000 };
   if (policy === 'direct') options.node = 'DIRECT';
   return new Promise((resolve, reject) => {
     $httpClient.get(options, (error, response, body) => {
