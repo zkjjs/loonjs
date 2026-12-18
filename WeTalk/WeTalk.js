@@ -1,362 +1,301 @@
-// 2026/09/10
 /*
-@Name: WeTalk 自动化签到 + 视频奖励（Loon 多账号版）
+@Name: WeTalk 每日签到与视频奖励（Loon 版）
 @Author: TG@ZenMoFiShi
-@Source: https://github.com/ZenmoFeiShi/Qx/blob/main/WeTalk.js
+@Source: https://github.com/ZenmoFeiShi/Qx/blob/main/wetalk.js
 @Loon: https://github.com/zkjjs/loonjs
-
-请通过同目录的 WeTalk.plugin 安装。
 */
 
-const scriptName = 'WeTalk';
-const storeKey = 'wetalk_accounts_v1';
-const SECRET = '0fOiukQq7jXZV2GRi9LGlO';
-const API_HOST = 'api.wetalkapp.com';
-const MAX_VIDEO = 5;
-const VIDEO_DELAY = 8000;
-const ACCOUNT_GAP = 3500;
-
-const IOS_VERSIONS = ['17.5.1','17.6.1','17.4.1','17.2.1','16.7.8','17.6','17.3.1','18.0.1','17.1.2','16.6.1'];
-const IOS_SCALES = ['2.00','3.00','3.00','2.00','3.00'];
-const IPHONE_MODELS = ['iPhone14,3','iPhone13,3','iPhone15,3','iPhone16,1','iPhone14,7','iPhone13,2','iPhone15,2','iPhone12,1'];
-const CFN_VERS = ['1410.0.3','1494.0.7','1568.100.1','1209.1','1474.0.4','1568.200.2'];
-const DARWIN_VERS = ['22.6.0','23.5.0','23.6.0','24.0.0','22.4.0'];
-
-function add32(a, b) { return (a + b) & 0xffffffff; }
-function cmn(q, a, b, x, s, t) {
-  a = add32(add32(a, q), add32(x, t));
-  return add32((a << s) | (a >>> (32 - s)), b);
-}
-function ff(a,b,c,d,x,s,t) { return cmn((b & c) | ((~b) & d), a, b, x, s, t); }
-function gg(a,b,c,d,x,s,t) { return cmn((b & d) | (c & (~d)), a, b, x, s, t); }
-function hh(a,b,c,d,x,s,t) { return cmn(b ^ c ^ d, a, b, x, s, t); }
-function ii(a,b,c,d,x,s,t) { return cmn(c ^ (b | (~d)), a, b, x, s, t); }
-
-function md5cycle(state, block) {
-  let a=state[0], b=state[1], c=state[2], d=state[3];
-  a=ff(a,b,c,d,block[0],7,-680876936); d=ff(d,a,b,c,block[1],12,-389564586); c=ff(c,d,a,b,block[2],17,606105819); b=ff(b,c,d,a,block[3],22,-1044525330);
-  a=ff(a,b,c,d,block[4],7,-176418897); d=ff(d,a,b,c,block[5],12,1200080426); c=ff(c,d,a,b,block[6],17,-1473231341); b=ff(b,c,d,a,block[7],22,-45705983);
-  a=ff(a,b,c,d,block[8],7,1770035416); d=ff(d,a,b,c,block[9],12,-1958414417); c=ff(c,d,a,b,block[10],17,-42063); b=ff(b,c,d,a,block[11],22,-1990404162);
-  a=ff(a,b,c,d,block[12],7,1804603682); d=ff(d,a,b,c,block[13],12,-40341101); c=ff(c,d,a,b,block[14],17,-1502002290); b=ff(b,c,d,a,block[15],22,1236535329);
-  a=gg(a,b,c,d,block[1],5,-165796510); d=gg(d,a,b,c,block[6],9,-1069501632); c=gg(c,d,a,b,block[11],14,643717713); b=gg(b,c,d,a,block[0],20,-373897302);
-  a=gg(a,b,c,d,block[5],5,-701558691); d=gg(d,a,b,c,block[10],9,38016083); c=gg(c,d,a,b,block[15],14,-660478335); b=gg(b,c,d,a,block[4],20,-405537848);
-  a=gg(a,b,c,d,block[9],5,568446438); d=gg(d,a,b,c,block[14],9,-1019803690); c=gg(c,d,a,b,block[3],14,-187363961); b=gg(b,c,d,a,block[8],20,1163531501);
-  a=gg(a,b,c,d,block[13],5,-1444681467); d=gg(d,a,b,c,block[2],9,-51403784); c=gg(c,d,a,b,block[7],14,1735328473); b=gg(b,c,d,a,block[12],20,-1926607734);
-  a=hh(a,b,c,d,block[5],4,-378558); d=hh(d,a,b,c,block[8],11,-2022574463); c=hh(c,d,a,b,block[11],16,1839030562); b=hh(b,c,d,a,block[14],23,-35309556);
-  a=hh(a,b,c,d,block[1],4,-1530992060); d=hh(d,a,b,c,block[4],11,1272893353); c=hh(c,d,a,b,block[7],16,-155497632); b=hh(b,c,d,a,block[10],23,-1094730640);
-  a=hh(a,b,c,d,block[13],4,681279174); d=hh(d,a,b,c,block[0],11,-358537222); c=hh(c,d,a,b,block[3],16,-722521979); b=hh(b,c,d,a,block[6],23,76029189);
-  a=hh(a,b,c,d,block[9],4,-640364487); d=hh(d,a,b,c,block[12],11,-421815835); c=hh(c,d,a,b,block[15],16,530742520); b=hh(b,c,d,a,block[2],23,-995338651);
-  a=ii(a,b,c,d,block[0],6,-198630844); d=ii(d,a,b,c,block[7],10,1126891415); c=ii(c,d,a,b,block[14],15,-1416354905); b=ii(b,c,d,a,block[5],21,-57434055);
-  a=ii(a,b,c,d,block[12],6,1700485571); d=ii(d,a,b,c,block[3],10,-1894986606); c=ii(c,d,a,b,block[10],15,-1051523); b=ii(b,c,d,a,block[1],21,-2054922799);
-  a=ii(a,b,c,d,block[8],6,1873313359); d=ii(d,a,b,c,block[15],10,-30611744); c=ii(c,d,a,b,block[6],15,-1560198380); b=ii(b,c,d,a,block[13],21,1309151649);
-  a=ii(a,b,c,d,block[4],6,-145523070); d=ii(d,a,b,c,block[11],10,-1120210379); c=ii(c,d,a,b,block[2],15,718787259); b=ii(b,c,d,a,block[9],21,-343485551);
-  state[0]=add32(a,state[0]); state[1]=add32(b,state[1]); state[2]=add32(c,state[2]); state[3]=add32(d,state[3]);
-}
-
-function md5block(value) {
-  const output = [];
-  for (let i = 0; i < 64; i += 4) output[i >> 2] = value.charCodeAt(i) + (value.charCodeAt(i+1) << 8) + (value.charCodeAt(i+2) << 16) + (value.charCodeAt(i+3) << 24);
-  return output;
-}
-
-function md51(value) {
-  let index;
-  const length = value.length;
-  const state = [1732584193, -271733879, -1732584194, 271733878];
-  for (index = 64; index <= length; index += 64) md5cycle(state, md5block(value.substring(index - 64, index)));
-  value = value.substring(index - 64);
-  const tail = Array(16).fill(0);
-  for (index = 0; index < value.length; index += 1) tail[index >> 2] |= value.charCodeAt(index) << ((index % 4) << 3);
-  tail[index >> 2] |= 0x80 << ((index % 4) << 3);
-  if (index > 55) { md5cycle(state, tail); for (index = 0; index < 16; index += 1) tail[index] = 0; }
-  tail[14] = length * 8;
-  md5cycle(state, tail);
-  return state;
-}
-
-const hexCharacters = '0123456789abcdef'.split('');
-function rhex(number) {
-  let output = '';
-  for (let j = 0; j < 4; j += 1) output += hexCharacters[(number >> (j * 8 + 4)) & 15] + hexCharacters[(number >> (j * 8)) & 15];
-  return output;
-}
-function MD5(value) { return md51(value).map(rhex).join(''); }
-
-function getUTCSignDate() {
-  const now = new Date();
-  const pad = value => String(value).padStart(2, '0');
-  return `${now.getUTCFullYear()}-${pad(now.getUTCMonth()+1)}-${pad(now.getUTCDate())} ${pad(now.getUTCHours())}:${pad(now.getUTCMinutes())}:${pad(now.getUTCSeconds())}`;
-}
-
-function cloneObject(value) {
-  const output = {};
-  Object.keys(value || {}).forEach(key => { output[key] = value[key]; });
-  return output;
-}
-
-function parseRawQuery(url) {
-  const query = (url.split('?')[1] || '').split('#')[0];
-  const output = {};
-  query.split('&').forEach(pair => {
-    const index = pair.indexOf('=');
-    if (pair && index >= 0) output[pair.slice(0, index)] = pair.slice(index + 1);
-  });
-  return output;
-}
-
-function safeDecode(value) {
-  if (value === undefined || value === null) return '';
-  try { return decodeURIComponent(String(value)); } catch (error) { return String(value); }
-}
-
-function emailKeyOf(paramsRaw) {
-  return safeDecode(paramsRaw && paramsRaw.email).trim().toLowerCase();
-}
-
-function findHeader(headers, name) {
-  const key = Object.keys(headers || {}).find(item => item.toLowerCase() === name.toLowerCase());
-  return key ? headers[key] : '';
-}
-
-function saveStore(store) {
-  store.version = 2;
-  return $persistentStore.write(JSON.stringify(store), storeKey);
-}
-
-function migrateStore(store) {
-  const accounts = {};
-  const order = [];
-  let changed = false;
-  (store.order || Object.keys(store.accounts || {})).forEach(oldId => {
-    const account = store.accounts[oldId];
-    if (!account) return;
-    const email = emailKeyOf(account.capture && account.capture.paramsRaw) || safeDecode(account.email).trim().toLowerCase();
-    const newId = email || oldId;
-    if (newId !== oldId || account.id !== newId || account.email !== email) changed = true;
-    const normalized = Object.assign({}, account, { id: newId, email: email || account.email || '' });
-    const previous = accounts[newId];
-    if (!previous || (normalized.updatedAt || 0) >= (previous.updatedAt || 0)) accounts[newId] = normalized;
-    if (!order.includes(newId)) order.push(newId);
-  });
-  store.accounts = accounts;
-  store.order = order;
-  store.version = 2;
-  return { store, changed };
-}
-
-function loadStore() {
-  const raw = $persistentStore.read(storeKey);
-  if (!raw) return { version: 2, accounts: {}, order: [] };
-  try {
-    const parsed = JSON.parse(raw);
-    if (!parsed.accounts) parsed.accounts = {};
-    if (!Array.isArray(parsed.order)) parsed.order = Object.keys(parsed.accounts);
-    const result = migrateStore(parsed);
-    if (result.changed) saveStore(result.store);
-    return result.store;
-  } catch (error) {
-    return { version: 2, accounts: {}, order: [] };
+function MD5(string) {
+  function RotateLeft(lValue, iShiftBits) { return (lValue << iShiftBits) | (lValue >>> (32 - iShiftBits)); }
+  function AddUnsigned(lX, lY) {
+    const lX4 = lX & 0x40000000, lY4 = lY & 0x40000000, lX8 = lX & 0x80000000, lY8 = lY & 0x80000000;
+    const lResult = (lX & 0x3FFFFFFF) + (lY & 0x3FFFFFFF);
+    if (lX4 & lY4) return lResult ^ 0x80000000 ^ lX8 ^ lY8;
+    if (lX4 | lY4) return (lResult & 0x40000000) ? (lResult ^ 0xC0000000 ^ lX8 ^ lY8) : (lResult ^ 0x40000000 ^ lX8 ^ lY8);
+    return lResult ^ lX8 ^ lY8;
   }
-}
-
-function pickItem(items, seed) { return items[seed % items.length]; }
-
-function buildUA(baseUA, seed) {
-  const ios = pickItem(IOS_VERSIONS, seed);
-  const scale = pickItem(IOS_SCALES, seed + 1);
-  const model = pickItem(IPHONE_MODELS, seed + 2);
-  const cfn = pickItem(CFN_VERS, seed + 3);
-  const darwin = pickItem(DARWIN_VERS, seed + 4);
-  if (baseUA && typeof baseUA === 'string') {
-    let ua = baseUA;
-    let changed = false;
-    if (/iOS \d+(\.\d+){0,2}/.test(ua)) { ua = ua.replace(/iOS \d+(\.\d+){0,2}/, `iOS ${ios}`); changed = true; }
-    if (/Scale\/\d+(\.\d+)?/.test(ua)) { ua = ua.replace(/Scale\/\d+(\.\d+)?/, `Scale/${scale}`); changed = true; }
-    if (/iPhone\d+,\d+/.test(ua)) { ua = ua.replace(/iPhone\d+,\d+/, model); changed = true; }
-    if (/CFNetwork\/[\d.]+/.test(ua)) { ua = ua.replace(/CFNetwork\/[\d.]+/, `CFNetwork/${cfn}`); changed = true; }
-    if (/Darwin\/[\d.]+/.test(ua)) { ua = ua.replace(/Darwin\/[\d.]+/, `Darwin/${darwin}`); changed = true; }
-    if (changed) return ua;
+  function F(x, y, z) { return (x & y) | ((~x) & z); }
+  function G(x, y, z) { return (x & z) | (y & (~z)); }
+  function H(x, y, z) { return x ^ y ^ z; }
+  function I(x, y, z) { return y ^ (x | (~z)); }
+  function FF(a, b, c, d, x, s, ac) { a = AddUnsigned(a, AddUnsigned(AddUnsigned(F(b, c, d), x), ac)); return AddUnsigned(RotateLeft(a, s), b); }
+  function GG(a, b, c, d, x, s, ac) { a = AddUnsigned(a, AddUnsigned(AddUnsigned(G(b, c, d), x), ac)); return AddUnsigned(RotateLeft(a, s), b); }
+  function HH(a, b, c, d, x, s, ac) { a = AddUnsigned(a, AddUnsigned(AddUnsigned(H(b, c, d), x), ac)); return AddUnsigned(RotateLeft(a, s), b); }
+  function II(a, b, c, d, x, s, ac) { a = AddUnsigned(a, AddUnsigned(AddUnsigned(I(b, c, d), x), ac)); return AddUnsigned(RotateLeft(a, s), b); }
+  function ConvertToWordArray(str) {
+    const lMessageLength = str.length;
+    const lNumberOfWords_temp1 = lMessageLength + 8;
+    const lNumberOfWords_temp2 = (lNumberOfWords_temp1 - (lNumberOfWords_temp1 % 64)) / 64;
+    const lNumberOfWords = (lNumberOfWords_temp2 + 1) * 16;
+    const lWordArray = Array(lNumberOfWords - 1).fill(0);
+    let lBytePosition = 0, lByteCount = 0;
+    while (lByteCount < lMessageLength) {
+      const lWordCount = (lByteCount - (lByteCount % 4)) / 4;
+      lBytePosition = (lByteCount % 4) * 8;
+      lWordArray[lWordCount] |= str.charCodeAt(lByteCount) << lBytePosition;
+      lByteCount++;
+    }
+    const lWordCount = (lByteCount - (lByteCount % 4)) / 4;
+    lBytePosition = (lByteCount % 4) * 8;
+    lWordArray[lWordCount] |= 0x80 << lBytePosition;
+    lWordArray[lNumberOfWords - 2] = lMessageLength << 3;
+    lWordArray[lNumberOfWords - 1] = lMessageLength >>> 29;
+    return lWordArray;
   }
-  return `WeTalk/30.6.0 (com.innovationworks.wetalk; build:28; iOS ${ios}) Alamofire/5.4.3`;
+  function WordToHex(lValue) {
+    let WordToHexValue = '';
+    for (let lCount = 0; lCount <= 3; lCount++) {
+      const lByte = (lValue >>> (lCount * 8)) & 255;
+      const WordToHexValue_temp = '0' + lByte.toString(16);
+      WordToHexValue += WordToHexValue_temp.substr(WordToHexValue_temp.length - 2, 2);
+    }
+    return WordToHexValue;
+  }
+  const x = ConvertToWordArray(string);
+  let a = 0x67452301, b = 0xEFCDAB89, c = 0x98BADCFE, d = 0x10325476;
+  const S11 = 7, S12 = 12, S13 = 17, S14 = 22, S21 = 5, S22 = 9, S23 = 14, S24 = 20;
+  const S31 = 4, S32 = 11, S33 = 16, S34 = 23, S41 = 6, S42 = 10, S43 = 15, S44 = 21;
+  for (let k = 0; k < x.length; k += 16) {
+    const AA = a, BB = b, CC = c, DD = d;
+    a = FF(a,b,c,d,x[k+0],S11,0xD76AA478); d = FF(d,a,b,c,x[k+1],S12,0xE8C7B756); c = FF(c,d,a,b,x[k+2],S13,0x242070DB); b = FF(b,c,d,a,x[k+3],S14,0xC1BDCEEE);
+    a = FF(a,b,c,d,x[k+4],S11,0xF57C0FAF); d = FF(d,a,b,c,x[k+5],S12,0x4787C62A); c = FF(c,d,a,b,x[k+6],S13,0xA8304613); b = FF(b,c,d,a,x[k+7],S14,0xFD469501);
+    a = FF(a,b,c,d,x[k+8],S11,0x698098D8); d = FF(d,a,b,c,x[k+9],S12,0x8B44F7AF); c = FF(c,d,a,b,x[k+10],S13,0xFFFF5BB1); b = FF(b,c,d,a,x[k+11],S14,0x895CD7BE);
+    a = FF(a,b,c,d,x[k+12],S11,0x6B901122); d = FF(d,a,b,c,x[k+13],S12,0xFD987193); c = FF(c,d,a,b,x[k+14],S13,0xA679438E); b = FF(b,c,d,a,x[k+15],S14,0x49B40821);
+    a = GG(a,b,c,d,x[k+1],S21,0xF61E2562); d = GG(d,a,b,c,x[k+6],S22,0xC040B340); c = GG(c,d,a,b,x[k+11],S23,0x265E5A51); b = GG(b,c,d,a,x[k+0],S24,0xE9B6C7AA);
+    a = GG(a,b,c,d,x[k+5],S21,0xD62F105D); d = GG(d,a,b,c,x[k+10],S22,0x02441453); c = GG(c,d,a,b,x[k+15],S23,0xD8A1E681); b = GG(b,c,d,a,x[k+4],S24,0xE7D3FBC8);
+    a = GG(a,b,c,d,x[k+9],S21,0x21E1CDE6); d = GG(d,a,b,c,x[k+14],S22,0xC33707D6); c = GG(c,d,a,b,x[k+3],S23,0xF4D50D87); b = GG(b,c,d,a,x[k+8],S24,0x455A14ED);
+    a = GG(a,b,c,d,x[k+13],S21,0xA9E3E905); d = GG(d,a,b,c,x[k+2],S22,0xFCEFA3F8); c = GG(c,d,a,b,x[k+7],S23,0x676F02D9); b = GG(b,c,d,a,x[k+12],S24,0x8D2A4C8A);
+    a = HH(a,b,c,d,x[k+5],S31,0xFFFA3942); d = HH(d,a,b,c,x[k+8],S32,0x8771F681); c = HH(c,d,a,b,x[k+11],S33,0x6D9D6122); b = HH(b,c,d,a,x[k+14],S34,0xFDE5380C);
+    a = HH(a,b,c,d,x[k+1],S31,0xA4BEEA44); d = HH(d,a,b,c,x[k+4],S32,0x4BDECFA9); c = HH(c,d,a,b,x[k+7],S33,0xF6BB4B60); b = HH(b,c,d,a,x[k+10],S34,0xBEBFBC70);
+    a = HH(a,b,c,d,x[k+13],S31,0x289B7EC6); d = HH(d,a,b,c,x[k+0],S32,0xEAA127FA); c = HH(c,d,a,b,x[k+3],S33,0xD4EF3085); b = HH(b,c,d,a,x[k+6],S34,0x04881D05);
+    a = HH(a,b,c,d,x[k+9],S31,0xD9D4D039); d = HH(d,a,b,c,x[k+12],S32,0xE6DB99E5); c = HH(c,d,a,b,x[k+15],S33,0x1FA27CF8); b = HH(b,c,d,a,x[k+2],S34,0xC4AC5665);
+    a = II(a,b,c,d,x[k+0],S41,0xF4292244); d = II(d,a,b,c,x[k+7],S42,0x432AFF97); c = II(c,d,a,b,x[k+14],S43,0xAB9423A7); b = II(b,c,d,a,x[k+5],S44,0xFC93A039);
+    a = II(a,b,c,d,x[k+12],S41,0x655B59C3); d = II(d,a,b,c,x[k+3],S42,0x8F0CCC92); c = II(c,d,a,b,x[k+10],S43,0xFFEFF47D); b = II(b,c,d,a,x[k+1],S44,0x85845DD1);
+    a = II(a,b,c,d,x[k+8],S41,0x6FA87E4F); d = II(d,a,b,c,x[k+15],S42,0xFE2CE6E0); c = II(c,d,a,b,x[k+6],S43,0xA3014314); b = II(b,c,d,a,x[k+13],S44,0x4E0811A1);
+    a = II(a,b,c,d,x[k+4],S41,0xF7537E82); d = II(d,a,b,c,x[k+11],S42,0xBD3AF235); c = II(c,d,a,b,x[k+2],S43,0x2AD7D2BB); b = II(b,c,d,a,x[k+9],S44,0xEB86D391);
+    a = AddUnsigned(a,AA); b = AddUnsigned(b,BB); c = AddUnsigned(c,CC); d = AddUnsigned(d,DD);
+  }
+  return (WordToHex(a) + WordToHex(b) + WordToHex(c) + WordToHex(d)).toLowerCase();
 }
 
-function buildSignedParamsRaw(capture, overrideDeviceId) {
-  const params = {};
-  Object.keys(capture.paramsRaw || {}).forEach(key => {
-    if (key !== 'sign' && key !== 'signDate') params[key] = capture.paramsRaw[key];
+
+const WT_NAME = 'WeTalk';
+const WT_STORE = 'wetalk_qx_accounts_v3';
+const WT_INVITER = 'wetalk_qx_inviter';
+const WT_SECRET = '0fOiukQq7jXZV2GRi9LGlO';
+const WT_HOST = 'https://api.wetalkapp.com/app/';
+const WT_VIDEO_COUNT = 5;
+const WT_VIDEO_GAP = 30000;
+const wtIsRequest = typeof $request !== 'undefined' && !!$request;
+const wtIsResponse = typeof $response !== 'undefined' && !!$response;
+
+function wtDecode(value) {
+  try { return decodeURIComponent(String(value || '')); } catch (_) { return String(value || ''); }
+}
+function wtParse(text) {
+  const result = {};
+  String(text || '').split('&').forEach(pair => {
+    if (!pair) return;
+    const i = pair.indexOf('=');
+    if (i > 0) result[pair.slice(0, i)] = pair.slice(i + 1);
   });
-  if (overrideDeviceId && params.uniquedeviceid) params.uniquedeviceid = overrideDeviceId;
-  params.signDate = getUTCSignDate();
-  const signBase = Object.keys(params).sort().map(key => `${key}=${params[key]}`).join('&');
-  params.sign = MD5(signBase + SECRET);
-  return params;
+  return result;
 }
-
-function buildUrl(path, capture, overrideDeviceId) {
-  const params = buildSignedParamsRaw(capture, overrideDeviceId);
-  const query = Object.keys(params).map(key => `${key}=${encodeURIComponent(params[key])}`).join('&');
-  return `https://${API_HOST}/app/${path}?${query}`;
+function wtCapture(request) {
+  const url = String(request.url || '');
+  if (url.indexOf('?') >= 0) return wtParse(url.split('?')[1].split('#')[0]);
+  return wtParse(request.body || '');
 }
-
-function randHex(length) {
-  let output = '';
-  for (let i = 0; i < length; i += 1) output += Math.floor(Math.random() * 16).toString(16);
-  return output.toUpperCase();
+function wtSignDate() {
+  const d = new Date();
+  const z = n => String(n).padStart(2, '0');
+  return `${d.getUTCFullYear()}-${z(d.getUTCMonth() + 1)}-${z(d.getUTCDate())} ${z(d.getUTCHours())}:${z(d.getUTCMinutes())}:${z(d.getUTCSeconds())}`;
 }
-
-function genFakeDeviceId() {
-  return `${randHex(8)}-${randHex(4)}-${randHex(4)}-${randHex(4)}-${randHex(12)}WeTalkIOS`;
-}
-
-function buildHeaders(capture, userAgent) {
-  const headers = cloneObject(capture.headers);
-  Object.keys(headers).forEach(key => {
-    const lower = key.toLowerCase();
-    if (['content-length', ':authority', ':method', ':path', ':scheme', 'user-agent', 'connection', 'proxy-connection', 'keep-alive'].includes(lower)) delete headers[key];
+function wtSigned(account, extra) {
+  const p = {};
+  Object.keys(account.raw).forEach(k => {
+    if (k !== 'sign' && k !== 'signDate') p[k] = wtDecode(account.raw[k]);
   });
-  headers.Host = API_HOST;
-  if (!findHeader(headers, 'accept')) headers.Accept = 'application/json';
-  headers['User-Agent'] = userAgent;
-  headers.Connection = 'close';
-  return headers;
+  Object.keys(extra || {}).forEach(k => { p[k] = extra[k]; });
+  p.signDate = wtSignDate();
+  const plain = Object.keys(p).sort().map(k => `${k}=${p[k]}`).join('&');
+  p.sign = MD5(plain + WT_SECRET);
+  return p;
 }
-
-function httpGet(options) {
+function wtHeaders(account) {
+  const h = {};
+  Object.keys(account.headers || {}).forEach(k => {
+    const lower = k.toLowerCase();
+    if (['content-length', 'host', ':authority', ':method', ':path', ':scheme', 'cookie'].indexOf(lower) < 0) h[k] = account.headers[k];
+  });
+  h.Host = 'api.wetalkapp.com';
+  h.Accept = 'application/json';
+  if (!h['User-Agent'] && !h['user-agent']) h['User-Agent'] = account.ua || 'WeTalk/1.9.4 Alamofire/5.11.2';
+  return h;
+}
+function wtError(err) {
+  return (err && (err.error || err.message)) || String(err || '未知错误');
+}
+function wtFetch(url, headers, policy) {
+  const options = { url, headers, timeout: 30 };
+  if (policy === 'direct') options.node = 'DIRECT';
   return new Promise((resolve, reject) => {
     $httpClient.get(options, (error, response, body) => {
-      if (error) reject({ error });
-      else resolve({ status: response && (response.status || response.statusCode), headers: response && response.headers || {}, body });
-    });
-  });
-}
-
-function notify(title, body) {
-  console.log(`【${scriptName} 通知】${title}\n${body}`);
-  $notification.post(scriptName, title, body);
-}
-
-function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
-function errorText(error) { return error && (error.error || error.message) || String(error); }
-
-function runAccount(account, index, total) {
-  const email = account.email || emailKeyOf(account.capture && account.capture.paramsRaw);
-  const tag = `[账号${index + 1}/${total} ${account.alias || email || account.id}]`;
-  const headers = buildHeaders(account.capture, buildUA(account.baseUA, account.uaSeed));
-  const fakeDeviceId = genFakeDeviceId();
-  const messages = [`${tag}${email ? `\n📧 ${email}` : ''}`];
-
-  function fetchApi(path, useFakeId, retries) {
-    const remaining = retries === undefined ? 3 : retries;
-    const options = { url: buildUrl(path, account.capture, useFakeId ? fakeDeviceId : null), method: 'GET', headers };
-    return httpGet(options).catch(error => {
-      const message = errorText(error);
-      if (remaining > 0 && /SSL|timeout|timed out|reset|connection|network|stream closed|closed|EOF/i.test(message)) {
-        return sleep(1200).then(() => fetchApi(path, useFakeId, remaining - 1));
+      if (error || !response) {
+        reject(new Error(String(error || '无 HTTP 响应')));
+        return;
       }
-      throw error;
+      resolve({ statusCode: Number(response.status || response.statusCode), body });
     });
-  }
-
-  function videoLoop() {
-    let video = 0;
-    function next() {
-      if (video >= MAX_VIDEO) return Promise.resolve();
-      return sleep(video === 0 ? 1500 : VIDEO_DELAY).then(() => {
-        video += 1;
-        return fetchApi('videoBonus', true).then(response => {
-          try {
-            const data = JSON.parse(response.body);
-            if (data.retcode === 0) {
-              messages.push(`🎬 视频${video}：+${data.result && data.result.bonus || '?'} Coins`);
-              return next();
-            }
-            messages.push(`⏸ 视频${video}：${data.retmsg}`);
-          } catch (error) { messages.push(`❌ 视频${video}：解析失败`); }
-          return null;
-        }).catch(error => { messages.push(`❌ 视频${video}：${errorText(error)}`); });
-      });
+  });
+}
+function wtRequest(account, path, extra) {
+  const p = wtSigned(account, extra);
+  const query = Object.keys(p).map(k => `${encodeURIComponent(k)}=${encodeURIComponent(p[k])}`).join('&');
+  return wtFetch(WT_HOST + path + '?' + query, wtHeaders(account), account.policy).then(resp => {
+    let obj;
+    try { obj = JSON.parse(resp.body || '{}'); } catch (_) { throw new Error(`HTTP ${resp.statusCode}，响应不是 JSON`); }
+    if (resp.statusCode !== 200) throw new Error(`HTTP ${resp.statusCode}`);
+    if (obj.retcode !== undefined && obj.retcode !== 0) {
+      const error = new Error(obj.retmsg || '业务请求失败');
+      error.code = obj.retcode;
+      throw error;
     }
-    return next();
-  }
-
-  return fetchApi('queryBalanceAndBonus').then(response => {
-    try {
-      const data = JSON.parse(response.body);
-      if (data.retcode === 0) messages.push(`💰 余额：${data.result.balance} Coins`);
-      else messages.push(`⚠️ 查询：${data.retmsg}`);
-    } catch (error) { messages.push('❌ 查询：解析失败'); }
-    return fetchApi('checkIn');
-  }).then(response => {
-    try {
-      const data = JSON.parse(response.body);
-      if (data.retcode === 0) messages.push(`✅ 签到：${(data.result && data.result.bonusHint || data.retmsg || '').replace(/\n/g, ' ')}`);
-      else messages.push(`⚠️ 签到：${data.retmsg}`);
-    } catch (error) { messages.push('❌ 签到：解析失败'); }
-    return videoLoop();
-  }).then(() => fetchApi('queryBalanceAndBonus')).then(response => {
-    try {
-      const data = JSON.parse(response.body);
-      if (data.retcode === 0) messages.push(`💰 最新余额：${data.result.balance} Coins`);
-    } catch (error) {}
-    return messages.join('\n');
-  }).catch(error => {
-    messages.push(`❌ 异常：${errorText(error)}`);
-    return messages.join('\n');
+    return obj.result !== undefined ? obj.result : obj;
   });
 }
-
-function captureRequest() {
-  const paramsRaw = parseRawQuery($request.url);
-  const email = emailKeyOf(paramsRaw);
-  if (!email) {
-    notify('⚠️ 抓取失败', '请求里未取到 email 参数，无法识别账号。请确认已登录后再触发抓包。');
-    $done({});
-    return;
+function wtRead(key) {
+  try { return JSON.parse($persistentStore.read(key) || '{}') || {}; } catch (_) { return {}; }
+}
+function wtLoad() {
+  const stored = $persistentStore.read(WT_STORE);
+  if (stored) return wtRead(WT_STORE);
+  const store = {};
+  const legacy = wtRead('wetalk_accounts_v1');
+  for (const account of Object.values(legacy.accounts || {})) {
+    const capture = account && account.capture;
+    const raw = capture && capture.paramsRaw;
+    if (!raw || !raw.callpin || !raw.uniquedeviceid || !raw.email) continue;
+    const id = wtAccountId(raw);
+    if (!store[id]) {
+      store[id] = {
+        raw,
+        headers: capture.headers || {},
+        ua: account.baseUA || '',
+        label: account.alias || wtDecode(raw.email),
+        updatedAt: account.updatedAt
+      };
+    }
   }
-  const headers = cloneObject($request.headers);
-  const store = loadStore();
-  const previous = store.accounts[email] || {};
-  const existed = !!store.accounts[email];
-  const now = Date.now();
-  store.accounts[email] = {
-    id: email,
-    email,
-    alias: previous.alias || email,
-    uaSeed: existed ? previous.uaSeed : store.order.length,
-    baseUA: findHeader(headers, 'user-agent'),
-    capture: { url: $request.url, paramsRaw, headers },
-    createdAt: previous.createdAt || now,
-    updatedAt: now,
-  };
-  if (!existed) store.order.push(email);
-  saveStore(store);
-  notify(existed ? '🔄 账号参数已更新' : '✅ 新账号已入库', `${email}\n当前账号总数：${store.order.length}`);
+  return store;
+}
+function wtSave(store) { $persistentStore.write(JSON.stringify(store), WT_STORE); }
+function wtSleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+function wtNotify(title, body) { $notification.post(WT_NAME, title, body || ''); }
+function wtAccountId(raw) { return MD5((raw.callpin || '') + '|' + (raw.uniquedeviceid || '')).slice(0, 12); }
+function wtAmount(result, fallback) {
+  if (result.bonus !== undefined) return result.bonus;
+  if (result.checkinbonus !== undefined) return result.checkinbonus;
+  if (result.videobonus !== undefined) return result.videobonus;
+  return fallback;
+}
+
+async function wtBalance(id, account) {
+  try {
+    return await wtRequest(account, 'queryBalanceAndBonus');
+  } catch (error) {
+    if (account.policy === 'direct' || error.code !== 100008) throw error;
+    const result = await wtRequest({ ...account, policy: 'direct' }, 'queryBalanceAndBonus');
+    account.policy = 'direct';
+    const current = wtLoad();
+    if (current[id] && current[id].updatedAt === account.updatedAt) {
+      current[id].policy = 'direct';
+      wtSave(current);
+    }
+    return result;
+  }
+}
+async function wtExecute(id, account) {
+  const label = account.label || id;
+  const messages = [];
+  const before = await wtBalance(id, account);
+  messages.push(`出口：${account.policy === 'direct' ? '直连' : 'Loon 当前路由'}`);
+  messages.push(`余额：${before.balance} Coins`);
+  if (before.isallowcheckin) {
+    try {
+      const result = await wtRequest(account, 'checkIn');
+      messages.push(`签到：成功，+${wtAmount(result, before.checkinbonus)} Coins`);
+    } catch (e) { messages.push(`签到：${wtError(e)}`); }
+  } else messages.push(`签到：${before.notallowcheckinreason || '今日已完成'}`);
+  let videoOK = 0;
+  let videoCoins = 0;
+  if (before.isallowvideobonus === false) {
+    messages.push(`视频：${before.notallowvideobonusreason || '当前不可领取，跳过无效请求'}`);
+  } else for (let i = 1; i <= WT_VIDEO_COUNT; i++) {
+    try {
+      const result = await wtRequest(account, 'videoBonus');
+      const amount = Number(wtAmount(result, before.videobonus)) || 0;
+      videoOK++;
+      videoCoins += amount;
+      messages.push(`视频 ${i}/5：+${amount} Coins`);
+    } catch (e) {
+      messages.push(`视频 ${i}/5：${wtError(e)}`);
+      break;
+    }
+    if (i < WT_VIDEO_COUNT) await wtSleep(WT_VIDEO_GAP);
+  }
+  messages.push(`视频合计：成功 ${videoOK}/5，+${videoCoins.toFixed(4)} Coins`);
+  const code = $persistentStore.read(WT_INVITER) || '';
+  if (before.canSetInviter && code) {
+    try { await wtRequest(account, 'setInviter', { inviteCode: code }); messages.push('邀请码：回填成功'); }
+    catch (e) { messages.push(`邀请码：${wtError(e)}`); }
+  }
+  const after = await wtRequest(account, 'queryBalanceAndBonus');
+  const delta = Number(after.balance) - Number(before.balance);
+  messages.push(`最新余额：${after.balance} Coins（${delta >= 0 ? '+' : ''}${delta.toFixed(4)}）`);
+  return `${label}\n${messages.join('\n')}`;
+}
+async function wtTask() {
+  const store = wtLoad();
+  const ids = Object.keys(store);
+  if (!ids.length) { wtNotify('需要重新获取 CK', '打开「我的」页，等待余额加载完成'); return; }
+  const output = [];
+  for (let i = 0; i < ids.length; i++) {
+    const account = store[ids[i]];
+    try { output.push(await wtExecute(ids[i], account)); }
+    catch (e) { output.push(`${account.label || ids[i]}\n失败：${wtError(e)}\n请冷启动 App 并重新进入「我的」页更新 CK`); }
+    if (i + 1 < ids.length) await wtSleep(3000);
+  }
+  wtNotify(`执行完成（${ids.length} 个账号）`, output.join('\n——————\n'));
+}
+if (wtIsResponse) {
+  try {
+    const obj = JSON.parse($response.body || '{}');
+    const code = obj && obj.result && obj.result.inviteCode;
+    if (code && $persistentStore.read(WT_INVITER) !== code) {
+      $persistentStore.write(code, WT_INVITER);
+      wtNotify('邀请码已保存', '允许绑定邀请人的账号会在任务中自动回填');
+    }
+  } catch (e) { console.log(`[WeTalk] 邀请码解析失败：${wtError(e)}`); }
   $done({});
+} else if (wtIsRequest) {
+  try {
+    const raw = wtCapture($request);
+    if (!raw.callpin || !raw.uniquedeviceid || !raw.email) throw new Error('缺少账号、设备或邮箱参数');
+    const headers = {};
+    let ua = '';
+    Object.keys($request.headers || {}).forEach(k => {
+      headers[k] = $request.headers[k];
+      if (k.toLowerCase() === 'user-agent') ua = $request.headers[k];
+    });
+    const store = wtLoad();
+    const id = wtAccountId(raw);
+    const isNew = !store[id];
+    store[id] = { raw, headers, ua, label: wtDecode(raw.email), updatedAt: Date.now() };
+    wtSave(store);
+    wtNotify(isNew ? '新版 CK 已获取' : '新版 CK 已更新', `${store[id].label}\n账号数：${Object.keys(store).length}\n原始请求头：已保存`);
+  } catch (e) { wtNotify('CK 获取失败', wtError(e)); }
+  $done({});
+} else {
+  wtTask().catch(e => wtNotify('任务异常', wtError(e))).then(() => $done(), () => $done());
 }
-
-function runScheduledTask() {
-  const store = loadStore();
-  const ids = store.order.filter(id => store.accounts[id]);
-  if (!ids.length) {
-    notify('⚠️ 未抓到任何账号', '请先打开 WeTalk 触发抓包');
-    $done();
-    return;
-  }
-  const results = [];
-  let chain = Promise.resolve();
-  ids.forEach((id, index) => {
-    chain = chain.then(() => runAccount(store.accounts[id], index, ids.length))
-      .then(text => { results.push(text); })
-      .then(() => index < ids.length - 1 ? sleep(ACCOUNT_GAP) : null);
-  });
-  chain.then(() => {
-    notify(`🎉 全部完成 (${ids.length}个账号)`, results.join('\n———\n'));
-    $done();
-  }).catch(error => {
-    notify('❌ 任务异常', `${results.join('\n———\n')}\n${errorText(error)}`);
-    $done();
-  });
-}
-
-if (typeof $request !== 'undefined' && $request) captureRequest();
-else runScheduledTask();
