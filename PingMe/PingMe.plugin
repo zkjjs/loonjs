@@ -5,11 +5,11 @@
 #!date = 2026-12-17
 
 [Script]
-http-request ^https:\/\/api\.pingmeapp\.net\/app\/(queryBalanceAndBonus|getProfile|getInviteCode|queryInviteInfo) script-path=https://raw.githubusercontent.com/zkjjs/loonjs/167c02f004b6a91d8cd45842faa62405c2c2009d/PingMe/pingme.js, requires-body=false, tag=PingMe获取Header
+http-request ^https:\/\/api\.pingmeapp\.net\/app\/(queryBalanceAndBonus|getProfile|getInviteCode|queryInviteInfo) script-path=https://raw.githubusercontent.com/zkjjs/loonjs/8e2b3ffe7f80c8e4165f2579f0603e3c39d4723d/PingMe/pingme.js, requires-body=false, tag=PingMe获取Header
 
-http-response ^https:\/\/api\.pingmeapp\.net\/app\/getInviteCode script-path=https://raw.githubusercontent.com/zkjjs/loonjs/167c02f004b6a91d8cd45842faa62405c2c2009d/PingMe/pingme.js, requires-body=true, tag=PingMe获取邀请码
+http-response ^https:\/\/api\.pingmeapp\.net\/app\/getInviteCode script-path=https://raw.githubusercontent.com/zkjjs/loonjs/8e2b3ffe7f80c8e4165f2579f0603e3c39d4723d/PingMe/pingme.js, requires-body=true, tag=PingMe获取邀请码
 
-cron "25 8,20 * * *" script-path=https://raw.githubusercontent.com/zkjjs/loonjs/167c02f004b6a91d8cd45842faa62405c2c2009d/PingMe/pingme.js, timeout=400, tag=PingMe签到与5次视频
+cron "25 8,20 * * *" script-path=https://raw.githubusercontent.com/zkjjs/loonjs/8e2b3ffe7f80c8e4165f2579f0603e3c39d4723d/PingMe/pingme.js, timeout=400, tag=PingMe签到与5次视频
 
 [MITM]
 hostname = api.pingmeapp.net
