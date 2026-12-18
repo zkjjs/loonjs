@@ -1,5 +1,5 @@
 #!name = PingMe 签到+视频奖励
-#!desc = 获取 PingMe 请求信息,并每天自动签到、领取 5 次视频奖励
+#!desc = 每天 08:25 和 20:25 运行签到与视频奖励任务
 #!author = TG@ZenMoFiShi
 #!icon = https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Script.png
 #!date = 2026-12-17
@@ -9,7 +9,7 @@ http-request ^https:\/\/api\.pingmeapp\.net\/app\/(queryBalanceAndBonus|getProfi
 
 http-response ^https:\/\/api\.pingmeapp\.net\/app\/getInviteCode script-path=https://raw.githubusercontent.com/zkjjs/loonjs/main/PingMe/pingme.js, requires-body=true, tag=PingMe获取邀请码
 
-cron "25 8 * * *" script-path=https://raw.githubusercontent.com/zkjjs/loonjs/main/PingMe/pingme.js, timeout=400, tag=PingMe签到与5次视频
+cron "25 8,20 * * *" script-path=https://raw.githubusercontent.com/zkjjs/loonjs/main/PingMe/pingme.js, timeout=400, tag=PingMe签到与5次视频
 
 [MITM]
 hostname = api.pingmeapp.net
