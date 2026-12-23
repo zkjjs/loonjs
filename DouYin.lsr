@@ -1,0 +1,50 @@
+# 抖音与直播 | Loon 远程规则
+# 2026-12-24
+# 策略在 Loon 中选择。域名规则无法匹配未识别出域名的纯 IP 连接。
+# douyin.com 包含 live、webcast 等子域名，amemv.com 包含 webcast 接口。
+# 直播 CDN 按后缀覆盖不同线路的 FLV、HLS 和低延迟拉流主机。
+# 域名参考 https://github.com/v2fly/domain-list-community/blob/master/data/douyin
+
+# 抖音主站、分享、客户端接口与直播间互动
+DOMAIN-SUFFIX,douyin.com
+DOMAIN-SUFFIX,iesdouyin.com
+DOMAIN-SUFFIX,iesdouyin.net
+DOMAIN-SUFFIX,amemv.com
+DOMAIN-SUFFIX,amemv.cn
+DOMAIN-SUFFIX,amemv.net
+DOMAIN-SUFFIX,douyinfe.com
+DOMAIN-SUFFIX,open-douyin.com
+
+# 直播 CDN、拉流与抖音火山版直播
+DOMAIN-SUFFIX,douyincdn.com
+DOMAIN-SUFFIX,douyinliving.com
+DOMAIN-SUFFIX,idouyinliving.com
+DOMAIN-SUFFIX,huoshanlive.com
+DOMAIN-SUFFIX,ihuoshanlive.com
+DOMAIN-SUFFIX,huoshanzhibo.cn
+DOMAIN-SUFFIX,huoshanzhibo.com
+DOMAIN-SUFFIX,huoshanzhibo.net
+
+# 短视频、封面与静态资源
+DOMAIN-SUFFIX,douyinvod.com
+DOMAIN-SUFFIX,idouyinvod.com
+DOMAIN-SUFFIX,douyinpic.com
+DOMAIN-SUFFIX,idouyinpic.com
+DOMAIN-SUFFIX,douyinstatic.com
+DOMAIN-SUFFIX,idouyinstatic.com
+
+# 活动、商城与电商
+DOMAIN-SUFFIX,douyinact.com
+DOMAIN-SUFFIX,douyinact.net
+DOMAIN-SUFFIX,boxdouyin.com
+DOMAIN-SUFFIX,douyinec.com
+DOMAIN-SUFFIX,jinritemai.com
+
+# 共享 CDN 上的具体主机
+DOMAIN,p3-webcast-dycdn.byteimg.com
+DOMAIN,p1-dy-ipv6.byteimg.com
+DOMAIN,p3-dy-ipv6.byteimg.com
+DOMAIN,p6-dy-ipv6.byteimg.com
+DOMAIN,p9-dy.byteimg.com
+DOMAIN,p26-dy.byteimg.com
+DOMAIN,v5-dy-o-abtest.zjcdn.com
