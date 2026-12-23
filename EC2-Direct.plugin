@@ -1,0 +1,5 @@
+#!name=EC2 直连
+
+[Rule]
+DOMAIN,ec2-57-181-41-210.ap-northeast-1.compute.amazonaws.com,DIRECT
+IP-CIDR,57.181.41.210/32,DIRECT,no-resolve
