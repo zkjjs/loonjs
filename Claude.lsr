@@ -1,5 +1,5 @@
 # Claude for Loon
-# 更新：2026-12-08（北京时间）
+# 更新：2026-12-24（北京时间）
 # 在 Loon 的 [Remote Rule] 中订阅，并选择 Claude 或现有代理策略组。
 # Sentry、Datadog 和 Statsig 是共享服务，使用相同目标域名的其他 App 也会命中。
 # iOS 客户端的端点可能随版本变化；共享认证域名为兼容性补充，尚未在 iOS 实测。
@@ -64,6 +64,10 @@ DOMAIN,anthropic.com.cdn.cloudflare.net
 DOMAIN,servd-anthropic-website.b-cdn.net
 DOMAIN,anthropic.auth0.com
 DOMAIN,anthropic-com.ghost.io
+
+# Claude 专用云端 API，仅匹配对应服务
+DOMAIN,claude.googleapis.com
+DOMAIN,aws-external-anthropic.us-west-2.api.aws
 
 # Anthropic 官方入站网段（仅在请求目标已是 IP 时匹配）
 IP-CIDR,160.79.104.0/23,no-resolve
