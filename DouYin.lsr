@@ -48,3 +48,18 @@ DOMAIN,p6-dy-ipv6.byteimg.com
 DOMAIN,p9-dy.byteimg.com
 DOMAIN,p26-dy.byteimg.com
 DOMAIN,v5-dy-o-abtest.zjcdn.com
+
+# 抖音支付、活动及火山版音视频资源 · 2026-12-24
+DOMAIN-SUFFIX,douyinpay.com
+DOMAIN-SUFFIX,ulpay.com
+DOMAIN-SUFFIX,ieshuodong.cn
+DOMAIN-SUFFIX,ieshuodong.net
+DOMAIN-SUFFIX,huoshancdn.com
+DOMAIN-SUFFIX,huoshanimg.com
+DOMAIN-SUFFIX,huoshanstatic.com
+DOMAIN-SUFFIX,huoshanvideo.cn
+DOMAIN-SUFFIX,huoshanvideo.net
+DOMAIN-SUFFIX,huoshanvod.com
+DOMAIN-SUFFIX,ihuoshanimg.com
+DOMAIN-SUFFIX,ihuoshanstatic.com
+DOMAIN-SUFFIX,ihuoshanvod.com
