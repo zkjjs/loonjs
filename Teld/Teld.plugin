@@ -1,0 +1,11 @@
+#!name = 特来电签到与登录态刷新
+#!desc = 每天 08:25 自动签到。首次请打开特来电微信小程序，在「我的 → 签到」选好奖品并开始打卡。单账号使用。
+#!author = TG@ZenMoFiShi（原作者）
+#!date = 2026-12-24
+
+[Script]
+http-request ^https:\/\/sgi\.teld\.(?:cn|cc)\/api\/[Ii]nvoke(?:[/?#]|$) script-path=https://raw.githubusercontent.com/zkjjs/loonjs/e3fa741f5d6a331c871b9b47b450b91b6e485829/Teld/teld.js, requires-body=false, timeout=10, tag=特来电获取登录态
+cron "25 8 * * *" script-path=https://raw.githubusercontent.com/zkjjs/loonjs/e3fa741f5d6a331c871b9b47b450b91b6e485829/Teld/teld.js, timeout=180, tag=特来电签到与刷新
+
+[MITM]
+hostname = sgi.teld.cn, sgi.teld.cc
