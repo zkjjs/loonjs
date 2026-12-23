@@ -17,3 +17,9 @@ DOMAIN,setup.icloud.com,PROXY
 DOMAIN,bag.itunes.apple.com,PROXY
 DOMAIN-KEYWORD,siri,PROXY
 DOMAIN-SUFFIX,icloud-content.com,PROXY
+
+# Private Cloud Compute 与智能扩展 https://support.apple.com/101555 · 2026-12-24
+DOMAIN,apple-relay.apple.com,PROXY
+DOMAIN,apple-relay.cloudflare.com,PROXY
+DOMAIN,apple-relay.fastly-edge.com,PROXY
+DOMAIN,cp4.cloudflare.com,PROXY
