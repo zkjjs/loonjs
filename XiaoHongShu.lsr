@@ -1,6 +1,6 @@
 # NAME: XiaoHongShu
 # DESC: 小红书 / RED / RedNote 分流规则（Loon Remote Rule）
-# UPDATED: 2026-08-08
+# Updated: 2026-12-24
 # FORMAT: Loon Rule Set
 # NOTE: iOS 端以域名规则为主；PROCESS-NAME 在 iPhone 上不能作为可靠兜底。
 #
@@ -46,3 +46,10 @@ IP-CIDR,43.159.95.157/32,no-resolve
 #
 # Tencent HTTPDNS：日志中 com.xingin.discover 请求过 119.29.29.90:80，
 # 该 IP 为共享服务，暂不强制纳入，避免影响其他 App。
+
+# https://github.com/v2fly/domain-list-community/blob/master/data/xiaohongshu · 2026-12-24
+DOMAIN-SUFFIX,redelight.cn
+DOMAIN-SUFFIX,rednote.com.my
+DOMAIN-SUFFIX,rednotecdn.com
+DOMAIN-SUFFIX,rnote.com
+DOMAIN-SUFFIX,xhsrcdn.com
