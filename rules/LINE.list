@@ -1,5 +1,5 @@
 # LINE for Loon - domain-based remote rules
-# Updated: 2026-11-01
+# Updated: 2026-12-24
 # Import into Loon > Configuration > Rules > Remote Rules
 # Select your LINE proxy policy (prefer Japan/Taiwan depending on availability).
 # This file contains no policy names by design.
@@ -10,3 +10,11 @@ DOMAIN-SUFFIX,line-scdn.net
 DOMAIN-SUFFIX,line.naver.jp
 DOMAIN-SUFFIX,line-cdn.net
 DOMAIN-SUFFIX,line.biz
+
+# 链接、客户端与企业服务 https://github.com/v2fly/domain-list-community/blob/master/data/line · 2026-12-24
+DOMAIN-SUFFIX,lin.ee
+DOMAIN-SUFFIX,linecorp.com
+DOMAIN-SUFFIX,gcld-line.com
+DOMAIN-SUFFIX,line-apps-beta.com
+DOMAIN-SUFFIX,line-apps-rc.com
+DOMAIN-SUFFIX,line-beta.me
