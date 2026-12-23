@@ -1,0 +1,7 @@
+# LemFi for Loon
+# 更新：2026-12-24（北京时间）
+# 在 Loon 远程规则中选择策略。未包含共享支付、身份验证或分析平台的通用域名。
+DOMAIN-SUFFIX,lemfi.com
+DOMAIN-SUFFIX,lemonade.finance
+# LemFi 应用下载跳转
+DOMAIN,lemonadefinance.onelink.me
