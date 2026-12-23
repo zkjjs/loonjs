@@ -15,3 +15,17 @@ DOMAIN-SUFFIX,bybit.ae
 DOMAIN-SUFFIX,bybit.id
 DOMAIN-SUFFIX,manepa.jp
 DOMAIN-SUFFIX,spark-fintech.com
+
+# https://github.com/v2fly/domain-list-community/blob/master/data/bybit · 2026-12-24
+DOMAIN-SUFFIX,byabcde.com
+DOMAIN-SUFFIX,byapis.com
+DOMAIN-SUFFIX,byapps.net
+DOMAIN-SUFFIX,bybdc6.com
+DOMAIN-SUFFIX,bybit.biz
+DOMAIN-SUFFIX,bybit.org
+DOMAIN-SUFFIX,bycbe.com
+DOMAIN-SUFFIX,bycsi.com
+DOMAIN-SUFFIX,byd3c3.com
+DOMAIN-SUFFIX,bymj.io
+DOMAIN,bybit-exchange.github.io
+DOMAIN,bybit.ada.support
